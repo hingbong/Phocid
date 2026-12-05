@@ -65,24 +65,23 @@ class SortKeyRequestTest {
     }
 
     @Test
-    fun parse_missingSortKey_isPerItemError() {
-        val parsed = SortKeyRequest.parse(request(JSONObject().put("libraryId", 1)))
+    fun parse_invalidSortKeyShapes_arePerItemErrors() {
+        // A missing sortKey, a control character and a non-string value all fail the same
+        // per-item check. The parser keeps every error instead of stopping at the first one,
+        // so each item must still be attributed to its own libraryId.
+        val parsed =
+            SortKeyRequest.parse(
+                request(
+                    JSONObject().put("libraryId", 1),
+                    item(2, "a\nb"),
+                    item(3, 42),
+                ),
+            )
         val batch = (parsed as SortKeyRequestResult.Ok).batch
-        assertThat(batch.errors.single().code).isEqualTo("invalid_sort_key")
-    }
-
-    @Test
-    fun parse_invalidSortKey_isPerItemError() {
-        val parsed = SortKeyRequest.parse(request(item(1, "a\nb")))
-        val batch = (parsed as SortKeyRequestResult.Ok).batch
-        assertThat(batch.errors.single().code).isEqualTo("invalid_sort_key")
-    }
-
-    @Test
-    fun parse_badType_isPerItemError() {
-        val parsed = SortKeyRequest.parse(request(item(1, 42)))
-        val batch = (parsed as SortKeyRequestResult.Ok).batch
-        assertThat(batch.errors.single().code).isEqualTo("invalid_sort_key")
+        assertThat(batch.items).isEmpty()
+        assertThat(batch.errors.map { it.code })
+            .containsExactly("invalid_sort_key", "invalid_sort_key", "invalid_sort_key")
+        assertThat(batch.errors.map { it.libraryId }).containsExactly(1L, 2L, 3L)
     }
 
     private fun parseLibraryIdLiteral(literal: String): SortKeyBatch {
@@ -93,51 +92,32 @@ class SortKeyRequestTest {
 
     private fun assertRejectedLibraryId(literal: String) {
         val batch = parseLibraryIdLiteral(literal)
-        assertThat(batch.items).isEmpty()
-        assertThat(batch.errors.single().code).isEqualTo("invalid_library_id")
-        assertThat(batch.errors.single().libraryId).isNull()
-        assertThat(batch.errors.single().message).contains("positive integer")
+        assertThat(batch.items).describedAs("items for libraryId=$literal").isEmpty()
+        assertThat(batch.errors.single().code)
+            .describedAs("error code for libraryId=$literal")
+            .isEqualTo("invalid_library_id")
+        assertThat(batch.errors.single().libraryId)
+            .describedAs("error libraryId for libraryId=$literal")
+            .isNull()
+        assertThat(batch.errors.single().message)
+            .describedAs("error message for libraryId=$literal")
+            .contains("positive integer")
     }
 
     @Test
-    fun parse_decimalLibraryId_isRejected() {
-        assertRejectedLibraryId("1.9")
-    }
+    fun parse_rejectedLibraryIdShapes_arePerItemErrors() {
+        // Only the literal differs between these cases: every non-integer or non-positive
+        // libraryId must become one invalid_library_id error with no parsed item.
+        for (literal in listOf("1.9", "\"1\"", "true", "null", "9223372036854775808", "0", "-1")) {
+            assertRejectedLibraryId(literal)
+        }
 
-    @Test
-    fun parse_numericStringLibraryId_isRejected() {
-        assertRejectedLibraryId("\"1\"")
-    }
-
-    @Test
-    fun parse_booleanLibraryId_isRejected() {
-        assertRejectedLibraryId("true")
-    }
-
-    @Test
-    fun parse_nullLibraryId_isRejected() {
-        assertRejectedLibraryId("null")
-    }
-
-    @Test
-    fun parse_missingLibraryId_isRejected() {
-        val batch =
+        val omitted =
             (SortKeyRequest.parse("""{"items":[{"sortKey":"x"}]}""") as SortKeyRequestResult.Ok)
                 .batch
-        assertThat(batch.items).isEmpty()
-        assertThat(batch.errors.single().code).isEqualTo("invalid_library_id")
-        assertThat(batch.errors.single().libraryId).isNull()
-    }
-
-    @Test
-    fun parse_overflowLibraryId_isRejected() {
-        assertRejectedLibraryId("9223372036854775808")
-    }
-
-    @Test
-    fun parse_zeroAndNegativeLibraryIds_areRejected() {
-        assertRejectedLibraryId("0")
-        assertRejectedLibraryId("-1")
+        assertThat(omitted.items).isEmpty()
+        assertThat(omitted.errors.single().code).isEqualTo("invalid_library_id")
+        assertThat(omitted.errors.single().libraryId).isNull()
     }
 
     @Test

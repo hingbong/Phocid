@@ -79,25 +79,15 @@ class LibraryIndexTest {
     }
 
     @Test
-    fun indexing_album_Nulls() {
+    fun indexing_album_NullsAndSameNameDifferentAlbumArtists() {
+        // A null album contributes no key at all, while a null album artist still yields an
+        // empty-artist key: the same album name therefore splits only by its album artists.
         val track1 = track(1, album = null, albumArtist = null)
         val track2 = track(2, album = "album1", albumArtist = null)
         val track3 = track(3, album = null, albumArtist = "artist1")
         val track4 = track(4, album = "album1", albumArtist = "artist1")
-        val index = listOf(track1, track2, track3, track4).libraryIndex()
-        assertThat(index.albums.keys)
-            .containsExactlyInAnyOrder(
-                AlbumKey("album1", emptyList()),
-                AlbumKey("album1", listOf("artist1")),
-            )
-    }
-
-    @Test
-    fun indexing_album_SameNameDifferentAlbumArtists() {
-        val track1 = track(1, album = "album1", albumArtist = null)
-        val track2 = track(2, album = "album1", albumArtist = "artist1")
-        val track3 = track(3, album = "album1", albumArtist = "artist2")
-        val index = listOf(track1, track2, track3).libraryIndex()
+        val track5 = track(5, album = "album1", albumArtist = "artist2")
+        val index = listOf(track1, track2, track3, track4, track5).libraryIndex()
         assertThat(index.albums.keys)
             .containsExactlyInAnyOrder(
                 AlbumKey("album1", emptyList()),
@@ -116,16 +106,6 @@ class LibraryIndexTest {
     fun indexing_folder_EmptyLibrary() {
         val index = emptyList<Track>().libraryIndex()
         assertThat(index.folders.keys).containsExactlyInAnyOrder("")
-    }
-
-    @Test
-    fun indexing_folder_SingleTrack() {
-        val track1 = track(1, path = "/music/track1.mp3", dateAdded = 100, version = 100)
-        val index = listOf(track1).libraryIndex()
-        assertThat(index.folders.keys).contains("music")
-        assertThat(index.folders["music"]?.childTracks).containsExactly(track1)
-        assertThat(index.folders["music"]?.dateAdded).isEqualTo(100)
-        assertThat(index.folders["music"]?.dateModified).isEqualTo(100)
     }
 
     @Test

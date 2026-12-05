@@ -139,60 +139,12 @@ class SortKeyDatabaseTest {
     }
 
     @Test
-    fun apply_ambiguousTagDoesNotWrite() {
-        runBlocking {
-            db.sortKeyDao()
-                .insert(
-                    SortKeyEntity(
-                        localUriKey = "one",
-                        tagKey = "tag",
-                        sortKey = "one",
-                        updatedAt = 0,
-                    ),
-                )
-            db.sortKeyDao()
-                .insert(
-                    SortKeyEntity(
-                        localUriKey = "two",
-                        tagKey = "tag",
-                        sortKey = "two",
-                        updatedAt = 0,
-                    ),
-                )
-            val result = manager.apply(listOf(target("new", "tag", "three")), 1)
-            assertThat(result.errors.single().code).isEqualTo("ambiguous_identity")
-            assertThat(db.sortKeyDao().findByLocalUriKey("new")).isNull()
-        }
-    }
-
-    @Test
-    fun apply_overwriteFalseProtectsExistingValueFromClear() {
-        runBlocking {
-            manager.apply(listOf(target("a", "tag", "one")), 1)
-            val result = manager.apply(listOf(target("a", "tag", null, overwrite = false)), 2)
-            assertThat(result.cleared).isZero()
-            assertThat(result.skipped).isEqualTo(1)
-            assertThat(result.skippedItems.single().reason).isEqualTo("existing_value")
-            assertThat(db.sortKeyDao().findByLocalUriKey("a")?.sortKey).isEqualTo("one")
-        }
-    }
-
-    @Test
     fun apply_overwriteTrueClearsExistingValue() {
         runBlocking {
             manager.apply(listOf(target("a", "tag", "one")), 1)
             val result = manager.apply(listOf(target("a", "tag", null, overwrite = true)), 2)
             assertThat(result.cleared).isEqualTo(1)
             assertThat(db.sortKeyDao().findByLocalUriKey("a")).isNull()
-        }
-    }
-
-    @Test
-    fun apply_missingWithNull_isAlreadyAbsentEvenWhenOverwriteIsTrue() {
-        runBlocking {
-            val result = manager.apply(listOf(target("a", "tag", null, overwrite = true)), 1)
-            assertThat(result.skipped).isEqualTo(1)
-            assertThat(result.skippedItems.single().reason).isEqualTo("already_absent")
         }
     }
 

@@ -202,38 +202,26 @@ class StatsSummaryTest {
         }
 
     @Test
-    fun rangeSummaryExcludesDaysAfterLocalToday() =
+    fun futureDaysAreExcludedFromEveryRangeProjection() =
         runBlocking<Unit> {
+            // One dataset, three projections: a day after the local today must reach neither the
+            // range summary, the top-track list nor the daily trend, while a past day must stay.
             val today = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()
-            insertDailyTrack("track", listOf(today, today + 1), playCount = 2, millis = 120_000)
+            val pastRow =
+                insertDailyTrack("past", listOf(today - 1), playCount = 1, millis = 60_000)
+            val todayRow = insertDailyTrack("today", listOf(today), playCount = 2, millis = 120_000)
+            insertDailyTrack("future", listOf(today + 1), playCount = 4, millis = 240_000)
 
             val summary = repository().summary(StatsRange.DAYS_7).first()
+            assertThat(summary.plays).isEqualTo(3)
+            assertThat(summary.millis).isEqualTo(180_000)
+            assertThat(summary.activeDays).isEqualTo(2)
 
-            assertThat(summary.plays).isEqualTo(2)
-            assertThat(summary.millis).isEqualTo(120_000)
-            assertThat(summary.activeDays).isEqualTo(1)
-        }
-
-    @Test
-    fun topTracksExcludeDaysAfterLocalToday() =
-        runBlocking<Unit> {
-            val today = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()
-            val todayRow = insertDailyTrack("today", listOf(today))
-            insertDailyTrack("future", listOf(today + 1))
-
+            // The future row has the highest play count, so it would sort first if it leaked in.
             val entries = repository().topTracks(StatsRange.DAYS_7, StatsSort.PLAYS).first()
-
-            assertThat(entries.map { it.trackRowId }).containsExactly(todayRow)
-        }
-
-    @Test
-    fun dailyTrendForAllStillExcludesDaysAfterLocalToday() =
-        runBlocking<Unit> {
-            val today = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()
-            insertDailyTrack("track", listOf(today - 1, today, today + 1))
+            assertThat(entries.map { it.trackRowId }).containsExactlyInAnyOrder(todayRow, pastRow)
 
             val days = repository().dailyTrend(StatsRange.ALL).first()
-
             assertThat(days.map { it.epochDay }).containsExactly(today - 1, today)
         }
 

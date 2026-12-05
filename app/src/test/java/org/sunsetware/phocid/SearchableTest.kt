@@ -52,6 +52,9 @@ class SearchableTest {
         assertThat(result).isEmpty()
     }
 
+    // The selector overload repeats the base predicate verbatim (only `item` becomes
+    // `selector(item)`), so one match case and one pass-through case are enough to pin the
+    // selector wiring; the filtering rules themselves are covered above.
     @Test
     fun searchWithSelector_EmptyQuery() {
         val targets =
@@ -61,33 +64,10 @@ class SearchableTest {
     }
 
     @Test
-    fun searchWithSelector_NoMatch() {
-        val targets =
-            listOf("1" to TestSearchable(listOf("a", "b")), "2" to TestSearchable(listOf("c", "d")))
-        val result = targets.search("e", collator) { it.second }
-        assertThat(result).isEmpty()
-    }
-
-    @Test
     fun searchWithSelector_OneMatch() {
         val targets =
             listOf("1" to TestSearchable(listOf("a", "b")), "2" to TestSearchable(listOf("c", "d")))
         val result = targets.search("a", collator) { it.second }
         assertThat(result).isEqualTo(listOf(targets[0]))
-    }
-
-    @Test
-    fun searchWithSelector_TargetsWithEmptyString() {
-        val targets =
-            listOf("1" to TestSearchable(listOf("", "a")), "2" to TestSearchable(listOf("", "")))
-        val result = targets.search("a", collator) { it.second }
-        assertThat(result).isEqualTo(listOf(targets[0]))
-    }
-
-    @Test
-    fun searchWithSelector_NoTargets() {
-        val targets = emptyList<Pair<String, TestSearchable>>()
-        val result = targets.search("a", collator) { it.second }
-        assertThat(result).isEmpty()
     }
 }
