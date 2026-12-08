@@ -98,7 +98,12 @@ class PlaybackService : MediaLibraryService() {
             return
         }
 
-        val player = CustomizedPlayer(this)
+        val player =
+            CustomizedPlayer(
+                this,
+                GlobalData.preferences.value.previousButtonRestartsCurrentTrack
+                    .maxSeekToPreviousPositionMs,
+            )
         this.player = player
         statisticsRecorder = GlobalData.statsManager.createRecorder()
 
@@ -141,6 +146,9 @@ class PlaybackService : MediaLibraryService() {
                     reshuffleOnRepeat = preferences.reshuffleOnRepeat
                     defaultShuffleModeTrack = preferences.defaultShuffleModeTrack
                     defaultShuffleModeList = preferences.defaultShuffleModeList
+                    player.inner.setMaxSeekToPreviousPositionMs(
+                        preferences.previousButtonRestartsCurrentTrack.maxSeekToPreviousPositionMs,
+                    )
                 }
                 .collect()
         }

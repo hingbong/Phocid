@@ -282,6 +282,9 @@
     <string name="preferences_playlist_io_settings_ignore_case">Ignore file name case</string>
     <string name="preferences_playlist_io_settings_ignore_location">Ignore file location</string>
     <string name="preferences_playlist_io_settings_remove_invalid">Remove unresolved tracks</string>
+    <string name="preferences_previous_button_restarts_current_track">“Previous” button restarts current track</string>
+    <string name="preferences_previous_button_restarts_current_track_after">After {0, plural, one {# second} other {# seconds}}</string>
+    <string name="preferences_previous_button_restarts_current_track_never">Never</string>
     <string name="preferences_pure_background_color">Pure black/white background</string>
     <string name="preferences_reshuffle_on_repeat">Reshuffle on repeat (experimental)</string>
     <string name="preferences_scan_progress_timeout">Show scan progress after</string>
