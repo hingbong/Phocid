@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.compose.compiler)
-    id("com.ncorti.ktfmt.gradle") version "0.28.0"
+    id("com.ncorti.ktfmt.gradle") version "0.29.0"
 }
 
 val buildCommit =
