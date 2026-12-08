@@ -4,10 +4,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("plugin.serialization") version "2.5.0"
     id("com.ncorti.ktfmt.gradle") version "0.28.0"
     id("com.jaredsburrows.license") version "0.9.91"
 }
@@ -58,8 +57,8 @@ val computedVersionName = "$baseVersionCode.$buildNumber"
 android {
     namespace = "org.sunsetware.phocid"
     compileSdk = 37
-    // Compose 1.13 (compose-bom 2026.11.01) publishes AAR metadata that requires 37.1.
-    compileSdkMinor = 1
+    // Compose 1.13 (compose-bom 2026.12.00) publishes AAR metadata that requires 37.2.
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "org.sunsetware.phocid.next"

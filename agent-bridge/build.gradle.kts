@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.compose.compiler)
     id("com.ncorti.ktfmt.gradle") version "0.28.0"
 }
@@ -42,7 +41,7 @@ android {
     namespace = "org.sunsetware.phocid.bridge"
     compileSdk = 37
     // Keep both modules on the same platform so their AAR metadata checks agree.
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "org.sunsetware.phocid.bridge"
