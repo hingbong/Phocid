@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.sunsetware.phocid.data.Lyrics
 import org.sunsetware.phocid.data.LyricsDisplayPreference
@@ -43,6 +42,7 @@ import org.sunsetware.phocid.ui.theme.EXIT_DURATION
 import org.sunsetware.phocid.ui.theme.INACTIVE_ALPHA
 import org.sunsetware.phocid.ui.theme.Typography
 import org.sunsetware.phocid.ui.theme.emphasizedExit
+import org.sunsetware.phocid.utils.awaitNextFrame
 
 @Immutable
 sealed class PlayerScreenLyricsOverlay {
@@ -138,7 +138,7 @@ object PlayerScreenLyricsOverlayDefault : PlayerScreenLyricsOverlay() {
                 }
             } else {
                 while (isActive) {
-                    delay(1.seconds)
+                    awaitNextFrame(1.seconds)
                     updateLine()
                 }
             }
