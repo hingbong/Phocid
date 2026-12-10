@@ -649,12 +649,10 @@ private fun HomeSearchBar(value: String, onValueChange: (String) -> Unit) {
                     }
                 }
                 if (value.isNotEmpty()) {
-                    IconButton(
-                        {
-                            onValueChange("")
-                            focusManager.clearFocus()
-                        },
-                    ) {
+                    IconButton({
+                        onValueChange("")
+                        focusManager.clearFocus()
+                    }) {
                         Icon(Icons.Filled.Clear, Strings[R.string.commons_clear])
                     }
                 }
