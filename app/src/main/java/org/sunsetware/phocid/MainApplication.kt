@@ -2,7 +2,6 @@ package org.sunsetware.phocid
 
 import android.app.Application
 import android.os.Build
-import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
@@ -143,39 +142,49 @@ class MainApplication : Application() {
     }
 
     private fun onUncaughtException(@Suppress("unused") thread: Thread, ex: Throwable) {
-        Log.e("Phocid", "Uncaught exception", ex)
-        val file = File(getExternalFilesDir(null), "crash.txt")
+        // A secondary exception here (writing crash.txt, preparing a Looper, showing the
+        // Toast, ...) must not escape this handler: exitProcess below has to run no matter
+        // what, otherwise the process hangs instead of dying with the original crash.
+        try {
+            Log.e("Phocid", "Uncaught exception", ex)
+            val file = File(getExternalFilesDir(null), "crash.txt")
 
-        file.bufferedWriter().use { writer ->
-            writer.write(BuildConfig.VERSION_NAME)
-            writer.write("\n\n")
-            writer.write("API level ${Build.VERSION.SDK_INT}")
-            writer.write("\n\n")
-            writer.write(ex.stackTraceToString())
-            writer.write("\n\n")
-
-            try {
-                Runtime.getRuntime().exec("logcat -d").inputStream.bufferedReader().use { reader ->
-                    while (true) {
-                        val line = reader.readLine()
-                        if (line == null) break
-                        writer.write(line)
-                        writer.write("\n")
-                    }
-                }
-            } catch (ex: Exception) {
-                writer.write("An exception occurred reading logcat:\n")
+            file.bufferedWriter().use { writer ->
+                writer.write(BuildConfig.VERSION_NAME)
+                writer.write("\n\n")
+                writer.write("API level ${Build.VERSION.SDK_INT}")
+                writer.write("\n\n")
                 writer.write(ex.stackTraceToString())
+                writer.write("\n\n")
+
+                try {
+                    Runtime.getRuntime().exec("logcat -d").inputStream.bufferedReader().use { reader
+                        ->
+                        while (true) {
+                            val line = reader.readLine() ?: break
+                            writer.write(line)
+                            writer.write("\n")
+                        }
+                    }
+                } catch (ex: Exception) {
+                    writer.write("An exception occurred reading logcat:\n")
+                    writer.write(ex.stackTraceToString())
+                }
             }
-        }
 
-        // The default uncaught handler can run on any thread (including an IO thread with no
-        // Looper). Toast requires a main-looper handler, so post it instead of showing it here.
-        val message = Strings[R.string.toast_crash_saved_to].icuFormat(file.path)
-        Handler(Looper.getMainLooper()).post {
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            // Allow sending toasts on non-UI threads. Showing synchronously matters: posting
+            // to the main Looper and exiting right away would lose the Toast.
+            if (Looper.myLooper() == null) {
+                Looper.prepare()
+            }
+            Toast.makeText(
+                    this,
+                    Strings[R.string.toast_crash_saved_to].icuFormat(file.path),
+                    Toast.LENGTH_LONG,
+                )
+                .show()
+        } finally {
+            exitProcess(1)
         }
-
-        exitProcess(1)
     }
 }

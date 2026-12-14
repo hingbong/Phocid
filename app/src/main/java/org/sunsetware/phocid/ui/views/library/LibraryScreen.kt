@@ -136,6 +136,7 @@ import org.sunsetware.phocid.ui.components.SingleLineText
 import org.sunsetware.phocid.ui.components.SortingOptionPicker
 import org.sunsetware.phocid.ui.components.TrackCarousel
 import org.sunsetware.phocid.ui.components.negativePadding
+import org.sunsetware.phocid.ui.components.rememberSyncedSliderState
 import org.sunsetware.phocid.ui.theme.EnterFromBottom
 import org.sunsetware.phocid.ui.theme.ExitToBottom
 import org.sunsetware.phocid.ui.theme.LocalThemeAccent
@@ -986,9 +987,12 @@ private inline fun ViewSettings(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Slider(
-                        value = gridSize.toFloat(),
-                        valueRange = 0f..maxGridSize.toFloat(),
-                        steps = (maxGridSize - 1).coerceAtLeast(0),
+                        state =
+                            rememberSyncedSliderState(
+                                gridSize.toFloat(),
+                                steps = (maxGridSize - 1).coerceAtLeast(0),
+                                valueRange = 0f..maxGridSize.toFloat(),
+                            ),
                         onValueChange = { onSetGridSize(it.roundToIntOrZero()) },
                     )
                     Spacer(modifier = Modifier.height(16.dp))
